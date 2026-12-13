@@ -13,6 +13,10 @@ export function validateVerification(values, currentYear = new Date().getFullYea
   if (!/^\d{4}$/.test(values.year) || Number(values.year) < 1980 || Number(values.year) > currentYear + 1) errors.year = `Enter a year from 1980 to ${currentYear + 1}.`
   if (!/^[\p{L}\p{N}][\p{L}\p{N} -]{2,14}$/u.test(values.plate.trim())) errors.plate = 'Enter a valid plate number (3–15 letters or numbers).'
   if (!/^[1-8]$/.test(String(values.seats))) errors.seats = 'Enter 1–8 passenger seats.'
+  if (!/^[0-9]{2}-[A-Z]{2}-[0-9]{3}$/.test(values.plate.trim().toUpperCase())) errors.plate = 'Use the Azerbaijani format: 2 digits, 2 letters, then 3 digits (for example, 10-AA-123).'
+  const seatLimits = { car: [1, 5], van: [1, 8], motorcycle: [1, 2] }
+  const [minSeats, maxSeats] = seatLimits[values.vehicleType] || [1, 0]
+  if (!/^\d+$/.test(String(values.seats)) || Number(values.seats) < minSeats || Number(values.seats) > maxSeats) errors.seats = `Enter ${minSeats}–${maxSeats} passenger seats for this vehicle.`
   return errors
 }
 

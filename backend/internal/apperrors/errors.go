@@ -28,6 +28,7 @@ var (
 	ErrRateLimited           = errors.New("too many requests; try again later")
 	ErrAlreadyDriver         = errors.New("you are already a verified driver")
 	ErrApplicationPending    = errors.New("you already have an application under review")
+	ErrPINAlreadyUsed        = errors.New("this personal identification number is already linked to another account")
 	ErrApplicationReviewed   = errors.New("this application has already been reviewed")
 	ErrApplicantInactive     = errors.New("this applicant account is inactive")
 )
@@ -49,6 +50,8 @@ func Write(w http.ResponseWriter, r *http.Request, err error) {
 		status, code, message = 409, "DRIVER_ALREADY_VERIFIED", ErrAlreadyDriver.Error()
 	case errors.Is(err, ErrApplicationPending):
 		status, code, message = 409, "APPLICATION_PENDING", ErrApplicationPending.Error()
+	case errors.Is(err, ErrPINAlreadyUsed):
+		status, code, message = 409, "PERSONAL_ID_ALREADY_USED", ErrPINAlreadyUsed.Error()
 	case errors.Is(err, ErrApplicationReviewed):
 		status, code, message = 409, "APPLICATION_ALREADY_REVIEWED", ErrApplicationReviewed.Error()
 	case errors.Is(err, ErrApplicantInactive):

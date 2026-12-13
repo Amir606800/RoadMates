@@ -156,6 +156,17 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .avatar.large { width: 60px; height: 60px; font-size: 1.25rem; }
 .drive-card { position: relative; display: block; padding: 1rem; }
 .drive-card h3 { font-size: .8125rem; font-weight: 650; }
+.vehicle-preview { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: .65rem; margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--color-line); }
+.vehicle-preview svg { width: 78px; height: 42px; overflow: visible; fill: var(--color-primary-soft); stroke: var(--color-primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.vehicle-preview .vehicle-glass { fill: var(--color-surface); stroke-width: 1.5; }
+.vehicle-preview .vehicle-detail { fill: none; stroke-width: 2; }
+.vehicle-preview .vehicle-wheel { fill: var(--color-text); stroke: var(--color-surface); stroke-width: 2; }
+.vehicle-preview--motorcycle svg { fill: none; stroke-width: 4; }
+.vehicle-preview__meta { min-width: 0; display: grid; gap: .15rem; }
+.vehicle-preview__meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; }
+.vehicle-preview__meta span { color: var(--color-muted); font-size: .6875rem; }
+.vehicle-preview__seats { display: flex; flex-wrap: wrap; justify-content: end; gap: .2rem; max-width: 68px; }
+.vehicle-preview__seats span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 6px; background: var(--color-primary-soft); color: var(--color-ink); font-size: .625rem; font-weight: 700; }
 .driver-rating { display: inline-flex; align-items: center; gap: 3px; font-size: .6875rem; color: var(--color-star); }
 .verified-mark { display: grid; place-items: center; width: 30px; height: 30px; color: var(--color-primary); background: var(--color-primary-soft); border-radius: 50%; }
 .drive-route { display: flex; align-items: center; gap: 1rem; margin: 1.125rem 0; }

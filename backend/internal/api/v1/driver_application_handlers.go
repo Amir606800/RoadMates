@@ -28,7 +28,10 @@ func (h driverApplicationHandlers) apply(w http.ResponseWriter, r *http.Request)
 	input.PINCode = strings.ToUpper(strings.TrimSpace(input.PINCode))
 	input.CarMake, input.CarModel, input.CarColor = strings.TrimSpace(input.CarMake), strings.TrimSpace(input.CarModel), strings.TrimSpace(input.CarColor)
 	input.CarPlate = strings.ToUpper(strings.TrimSpace(input.CarPlate))
-	if !validation.Phone(input.ContactPhone) || !validation.Name(input.FirstName) || !validation.Name(input.LastName) || !validation.PIN(input.PINCode) || !validation.Plate(input.CarPlate) || input.CarYear < 1980 || input.CarYear > time.Now().UTC().Year()+1 || input.Seats < 1 || input.Seats > 8 {
+	if input.VehicleType == "" {
+		input.VehicleType = "car"
+	}
+	if !validation.Phone(input.ContactPhone) || !validation.Name(input.FirstName) || !validation.Name(input.LastName) || !validation.PIN(input.PINCode) || !validation.Plate(input.CarPlate) || !validation.CarMake(input.CarMake) || !validation.VehicleType(input.VehicleType) || !validation.VehicleSeats(input.VehicleType, input.Seats) || input.CarYear < 1980 || input.CarYear > time.Now().UTC().Year()+1 {
 		apperrors.Write(w, r, apperrors.ErrInvalidInput)
 		return
 	}
@@ -38,7 +41,7 @@ func (h driverApplicationHandlers) apply(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
-	app, err := h.service.Apply(r.Context(), auth.Current(r.Context()).UserID, service.DriverApplicationInput{ContactPhone: input.ContactPhone, FirstName: input.FirstName, LastName: input.LastName, PINCode: input.PINCode, CarMake: input.CarMake, CarModel: input.CarModel, CarYear: input.CarYear, CarPlate: input.CarPlate, CarColor: input.CarColor, Seats: input.Seats})
+	app, err := h.service.Apply(r.Context(), auth.Current(r.Context()).UserID, service.DriverApplicationInput{ContactPhone: input.ContactPhone, FirstName: input.FirstName, LastName: input.LastName, PINCode: input.PINCode, CarMake: input.CarMake, VehicleType: input.VehicleType, CarModel: input.CarModel, CarYear: input.CarYear, CarPlate: input.CarPlate, CarColor: input.CarColor, Seats: input.Seats})
 	if err != nil {
 		apperrors.Write(w, r, err)
 		return

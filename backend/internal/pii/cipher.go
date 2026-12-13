@@ -3,11 +3,16 @@ package pii
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"errors"
 )
 
-type Cipher struct{ aead cipher.AEAD }
+type Cipher struct {
+	aead cipher.AEAD
+	key  []byte
+}
 
 func New(key []byte) (*Cipher, error) {
 	if len(key) != 32 {
@@ -21,7 +26,16 @@ func New(key []byte) (*Cipher, error) {
 	if err != nil {
 		return nil, errors.New("could not initialize PII encryption")
 	}
-	return &Cipher{aead}, nil
+	return &Cipher{aead: aead, key: append([]byte(nil), key...)}, nil
+}
+
+// PINFingerprint creates a keyed, deterministic value for uniqueness checks.
+// The key is the configured PII key; the raw PIN is never stored for lookup.
+func (c *Cipher) PINFingerprint(pin string) []byte {
+	mac := hmac.New(sha256.New, c.key)
+	_, _ = mac.Write([]byte("roadmates:driver-pin-fingerprint:v1:"))
+	_, _ = mac.Write([]byte(pin))
+	return mac.Sum(nil)
 }
 
 func applicationAAD(userID, applicationID string) []byte {

@@ -29,6 +29,9 @@ type RideDriverResponse struct {
 type RideResponse struct {
 	ID             string             `json:"id"`
 	Driver         RideDriverResponse `json:"driver"`
+	VehicleType    string             `json:"vehicle_type"`
+	VehicleMake    string             `json:"vehicle_make"`
+	VehicleModel   string             `json:"vehicle_model"`
 	FromID         int                `json:"from_district_id"`
 	ToID           int                `json:"to_district_id"`
 	From           DistrictResponse   `json:"from_district"`
@@ -46,5 +49,5 @@ func districtResponse(d domain.District) DistrictResponse {
 	return DistrictResponse{d.ID, d.NameAZ, d.Slug, d.RequiresPermit}
 }
 func rideResponse(r domain.Ride) RideResponse {
-	return RideResponse{r.ID, RideDriverResponse{r.DriverID, r.DriverFirstName, r.DriverLastName}, r.From.ID, r.To.ID, districtResponse(r.From), districtResponse(r.To), r.DepartureAt, r.SeatsTotal, r.SeatsAvailable, json.Number(fmt.Sprintf("%d.%02d", r.PriceCents/100, r.PriceCents%100)), r.Notes, r.Status, r.CreatedAt}
+	return RideResponse{ID: r.ID, Driver: RideDriverResponse{r.DriverID, r.DriverFirstName, r.DriverLastName}, VehicleType: r.VehicleType, VehicleMake: r.VehicleMake, VehicleModel: r.VehicleModel, FromID: r.From.ID, ToID: r.To.ID, From: districtResponse(r.From), To: districtResponse(r.To), DepartureAt: r.DepartureAt, SeatsTotal: r.SeatsTotal, SeatsAvailable: r.SeatsAvailable, PriceAZN: json.Number(fmt.Sprintf("%d.%02d", r.PriceCents/100, r.PriceCents%100)), Notes: r.Notes, Status: r.Status, CreatedAt: r.CreatedAt}
 }

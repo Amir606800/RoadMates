@@ -15,6 +15,8 @@ type DriverApplicationStore interface {
 	List(context.Context, string, int, int) ([]domain.DriverApplication, error)
 	ByID(context.Context, string) (domain.DriverApplication, error)
 	Review(context.Context, string, string, string, string) (domain.DriverApplication, error)
+	MissingPINFingerprints(context.Context) ([]domain.PendingPIN, error)
+	BackfillPINFingerprint(context.Context, string, string, []byte) error
 }
 
 type DriverApplications struct {
@@ -22,9 +24,9 @@ type DriverApplications struct {
 	cipher *pii.Cipher
 }
 type DriverApplicationInput struct {
-	ContactPhone, FirstName, LastName, PINCode string
-	CarMake, CarModel, CarPlate, CarColor      string
-	CarYear, Seats                             int
+	ContactPhone, FirstName, LastName, PINCode         string
+	CarMake, CarModel, CarPlate, CarColor, VehicleType string
+	CarYear, Seats                                     int
 }
 
 func NewDriverApplications(store DriverApplicationStore, cipher *pii.Cipher) *DriverApplications {
@@ -37,7 +39,26 @@ func (s *DriverApplications) Apply(ctx context.Context, userID string, input Dri
 	if err != nil {
 		return domain.DriverApplication{}, err
 	}
-	return s.store.Create(ctx, domain.DriverApplication{ID: id, UserID: userID, ContactPhone: input.ContactPhone, FirstName: input.FirstName, LastName: input.LastName, PINCodeEncrypted: encrypted, CarMake: input.CarMake, CarModel: input.CarModel, CarYear: input.CarYear, CarPlate: input.CarPlate, CarColor: input.CarColor, Seats: input.Seats})
+	return s.store.Create(ctx, domain.DriverApplication{ID: id, UserID: userID, ContactPhone: input.ContactPhone, FirstName: input.FirstName, LastName: input.LastName, PINCodeEncrypted: encrypted, PINFingerprint: s.cipher.PINFingerprint(input.PINCode), VehicleType: input.VehicleType, CarMake: input.CarMake, CarModel: input.CarModel, CarYear: input.CarYear, CarPlate: input.CarPlate, CarColor: input.CarColor, Seats: input.Seats})
+}
+
+// Backfill old encrypted PINs into the keyed identity registry before the API
+// starts accepting new applications after this migration is deployed.
+func (s *DriverApplications) BackfillPINFingerprints(ctx context.Context) error {
+	items, err := s.store.MissingPINFingerprints(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		pin, err := s.cipher.DecryptPIN(item.Encrypted, item.UserID, item.ID)
+		if err != nil {
+			return err
+		}
+		if err := s.store.BackfillPINFingerprint(ctx, item.ID, item.UserID, s.cipher.PINFingerprint(pin)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *DriverApplications) Latest(ctx context.Context, userID string) (domain.DriverApplication, error) {

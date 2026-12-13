@@ -1173,6 +1173,7 @@ components:
           - EMAIL_TAKEN
           - DRIVER_ALREADY_VERIFIED
           - APPLICATION_PENDING
+          - PERSONAL_ID_ALREADY_USED
           - APPLICATION_ALREADY_REVIEWED
           - APPLICANT_INACTIVE
           - DRIVER_HAS_ACTIVE_RIDE
@@ -1336,6 +1337,11 @@ components:
           type: string
           minLength: 1
           maxLength: 50
+        vehicle_type:
+          type: string
+          enum: [car, van, motorcycle]
+          default: car
+          description: Defaults to car for older clients.
         car_model:
           type: string
           minLength: 1
@@ -1346,9 +1352,10 @@ components:
           description: Maximum is the current UTC year plus one.
         car_plate:
           type: string
-          minLength: 3
-          maxLength: 15
-          description: Letters/numbers, spaces and hyphens; trimmed and uppercased.
+          minLength: 9
+          maxLength: 9
+          pattern: '^[0-9]{2}-[A-Z]{2}-[0-9]{3}$'
+          description: Azerbaijani format with two digits, two letters, and three digits; trimmed and uppercased.
         car_color:
           type: string
           minLength: 1
@@ -1357,6 +1364,7 @@ components:
           type: integer
           minimum: 1
           maximum: 8
+          description: Car 1–5, van/minibus 1–8, motorcycle 1–2 passenger seats.
       required:
       - contact_phone
       - first_name
@@ -1391,6 +1399,9 @@ components:
           type: string
           minLength: 1
           maxLength: 50
+        vehicle_type:
+          type: string
+          enum: [car, van, motorcycle]
         car_model:
           type: string
           minLength: 1
@@ -1401,9 +1412,10 @@ components:
           description: Maximum is the current UTC year plus one.
         car_plate:
           type: string
-          minLength: 3
-          maxLength: 15
-          description: Letters/numbers, spaces and hyphens; trimmed and uppercased.
+          minLength: 9
+          maxLength: 9
+          pattern: '^[0-9]{2}-[A-Z]{2}-[0-9]{3}$'
+          description: Azerbaijani format with two digits, two letters, and three digits.
         car_color:
           type: string
           minLength: 1
@@ -1444,6 +1456,7 @@ components:
       - first_name
       - last_name
       - car_make
+      - vehicle_type
       - car_model
       - car_year
       - car_plate
@@ -1479,6 +1492,9 @@ components:
           type: string
           minLength: 1
           maxLength: 50
+        vehicle_type:
+          type: string
+          enum: [car, van, motorcycle]
         car_model:
           type: string
           minLength: 1
@@ -1489,9 +1505,10 @@ components:
           description: Maximum is the current UTC year plus one.
         car_plate:
           type: string
-          minLength: 3
-          maxLength: 15
-          description: Letters/numbers, spaces and hyphens; trimmed and uppercased.
+          minLength: 9
+          maxLength: 9
+          pattern: '^[0-9]{2}-[A-Z]{2}-[0-9]{3}$'
+          description: Azerbaijani format with two digits, two letters, and three digits.
         car_color:
           type: string
           minLength: 1
@@ -1537,6 +1554,7 @@ components:
       - first_name
       - last_name
       - car_make
+      - vehicle_type
       - car_model
       - car_year
       - car_plate
@@ -1690,6 +1708,13 @@ components:
           - id
           - first_name
           - last_name
+        vehicle_type:
+          type: string
+          enum: [car, van, motorcycle]
+        vehicle_make:
+          type: string
+        vehicle_model:
+          type: string
         from_district_id:
           type: integer
           minimum: 1
@@ -1736,6 +1761,9 @@ components:
       required:
       - id
       - driver
+      - vehicle_type
+      - vehicle_make
+      - vehicle_model
       - from_district_id
       - to_district_id
       - from_district
@@ -1884,7 +1912,7 @@ components:
             $ref: '#/components/schemas/Error'
     Conflict:
       description: 'The operation conflicts with current account, application, or ride state. Codes: EMAIL_TAKEN,
-        DRIVER_ALREADY_VERIFIED, APPLICATION_PENDING, APPLICATION_ALREADY_REVIEWED, APPLICANT_INACTIVE,
+        DRIVER_ALREADY_VERIFIED, APPLICATION_PENDING, PERSONAL_ID_ALREADY_USED, APPLICATION_ALREADY_REVIEWED, APPLICANT_INACTIVE,
         DRIVER_HAS_ACTIVE_RIDE, RIDE_NOT_ACTIVE.'
       headers:
         X-API-Version:

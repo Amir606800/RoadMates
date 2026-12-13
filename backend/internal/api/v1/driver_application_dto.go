@@ -12,6 +12,7 @@ type DriverApplicationRequest struct {
 	LastName     string `json:"last_name"`
 	PINCode      string `json:"pin_code"`
 	CarMake      string `json:"car_make"`
+	VehicleType  string `json:"vehicle_type"`
 	CarModel     string `json:"car_model"`
 	CarYear      int    `json:"car_year"`
 	CarPlate     string `json:"car_plate"`
@@ -27,6 +28,7 @@ type DriverApplicationResponse struct {
 	FirstName    string     `json:"first_name"`
 	LastName     string     `json:"last_name"`
 	CarMake      string     `json:"car_make"`
+	VehicleType  string     `json:"vehicle_type"`
 	CarModel     string     `json:"car_model"`
 	CarYear      int        `json:"car_year"`
 	CarPlate     string     `json:"car_plate"`
@@ -58,5 +60,5 @@ type ApplicationListResponse struct {
 }
 
 func applicationResponse(app domain.DriverApplication) DriverApplicationResponse {
-	return DriverApplicationResponse{ID: app.ID, UserID: app.UserID, ContactPhone: app.ContactPhone, FirstName: app.FirstName, LastName: app.LastName, CarMake: app.CarMake, CarModel: app.CarModel, CarYear: app.CarYear, CarPlate: app.CarPlate, CarColor: app.CarColor, Seats: app.Seats, Status: app.Status, ReviewedBy: app.ReviewedBy, ReviewedAt: app.ReviewedAt, RejectReason: app.RejectReason, CreatedAt: app.CreatedAt}
+	return DriverApplicationResponse{ID: app.ID, UserID: app.UserID, ContactPhone: app.ContactPhone, FirstName: app.FirstName, LastName: app.LastName, CarMake: app.CarMake, VehicleType: app.VehicleType, CarModel: app.CarModel, CarYear: app.CarYear, CarPlate: app.CarPlate, CarColor: app.CarColor, Seats: app.Seats, Status: app.Status, ReviewedBy: app.ReviewedBy, ReviewedAt: app.ReviewedAt, RejectReason: app.RejectReason, CreatedAt: app.CreatedAt}
 }

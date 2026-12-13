@@ -201,6 +201,7 @@ func TestDriverVerification(t *testing.T) {
 		t.Fatal("stale client JWT bypassed the driver check")
 	}
 	check(call("PATCH", "/admin/driver-applications/"+id, admin.AccessToken, map[string]string{"action": "reject"}), 409)
+	input["pin_code"] = "abc1235"
 	second := check(call("POST", "/driver-applications", otherToken, input), 201)
 	secondID := second["id"].(string)
 	rejected := check(call("PATCH", "/admin/driver-applications/"+secondID, admin.AccessToken, map[string]string{"action": "reject", "reason": "  Please correct the plate.  "}), 200)
@@ -244,6 +245,7 @@ func TestDriverVerification(t *testing.T) {
 		t.Fatal("concurrent reviews did not have exactly one winner")
 	}
 	// Fail the status update after the role insert. Both writes must roll back.
+	input["pin_code"] = "abc1236"
 	rollback := check(call("POST", "/driver-applications", rollbackToken, input), 201)
 	_, err = pool.Exec(ctx, `CREATE FUNCTION reject_application_review_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.status='approved' THEN RAISE EXCEPTION 'test failure'; END IF; RETURN NEW; END; $$; CREATE TRIGGER reject_application_review_test BEFORE UPDATE ON driver_applications FOR EACH ROW EXECUTE FUNCTION reject_application_review_test();`)
 	if err != nil {

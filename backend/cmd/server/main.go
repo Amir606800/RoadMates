@@ -78,6 +78,12 @@ func run(cfg config.Config, logger *slog.Logger) error {
 		return err
 	}
 	applications := service.NewDriverApplications(repository.NewDriverApplications(pool), piiCipher)
+	backfillCtx, backfillCancel := context.WithTimeout(ctx, 30*time.Second)
+	if err := applications.BackfillPINFingerprints(backfillCtx); err != nil {
+		backfillCancel()
+		return errors.New("could not initialize driver identity checks")
+	}
+	backfillCancel()
 	publicCache := cache.NewRedis(redisClient)
 	limiter := ratelimit.NewRedis(ratelimit.NewRedisCounter(redisClient), logger)
 	districts := service.NewDistricts(repository.NewDistricts(pool), publicCache, logger)

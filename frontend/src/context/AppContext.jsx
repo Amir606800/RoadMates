@@ -18,7 +18,7 @@ export function AppProvider({ children }) {
   const [search, setSearch] = useState({ from: null, to: null, date: dateAfter(1), seats: '1' })
   const [writtenReviews, setWrittenReviews] = useState([])
   const isVerified = account.roles.includes('driver')
-  const car = { brand: application?.car_make || '', model: application?.car_model || '',
+  const car = { brand: application?.car_make || '', model: application?.car_model || '', vehicleType: application?.vehicle_type || 'car',
     year: application ? String(application.car_year) : '', color: application?.car_color || '',
     plate: application?.car_plate || '', seats: application ? String(application.seats) : '' }
   const user = { id: account.id, name: account.first_name, surname: account.last_name,

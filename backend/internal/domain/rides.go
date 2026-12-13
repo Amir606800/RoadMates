@@ -15,6 +15,7 @@ type Ride struct {
 	SeatsTotal, SeatsAvailable                    int
 	PriceCents                                    int64
 	Notes, Status                                 string
+	VehicleType, VehicleMake, VehicleModel        string
 	CreatedAt                                     time.Time
 }
 

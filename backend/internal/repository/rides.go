@@ -16,15 +16,18 @@ func NewRides(pool *pgxpool.Pool) *Rides { return &Rides{pool} }
 
 const rideSelect = `SELECT r.id::text,r.driver_id::text,u.first_name,u.last_name,
  f.id,f.name_az,f.slug,f.requires_permit,t.id,t.name_az,t.slug,t.requires_permit,
- r.departure_at,r.seats_total,r.seats_available,(r.price_azn*100)::bigint,r.notes,r.status,r.created_at
+ r.departure_at,r.seats_total,r.seats_available,(r.price_azn*100)::bigint,r.notes,r.status,r.created_at,
+ COALESCE(vehicle.vehicle_type,'car'),COALESCE(vehicle.car_make,''),COALESCE(vehicle.car_model,'')
  FROM rides r JOIN users u ON u.id=r.driver_id
- JOIN districts f ON f.id=r.from_district_id JOIN districts t ON t.id=r.to_district_id `
+ JOIN districts f ON f.id=r.from_district_id JOIN districts t ON t.id=r.to_district_id
+ LEFT JOIN LATERAL (SELECT vehicle_type,car_make,car_model FROM driver_applications WHERE user_id=r.driver_id AND status='approved' ORDER BY reviewed_at DESC LIMIT 1) vehicle ON true `
 
 func scanRide(row pgx.Row) (domain.Ride, error) {
 	var r domain.Ride
 	err := row.Scan(&r.ID, &r.DriverID, &r.DriverFirstName, &r.DriverLastName,
 		&r.From.ID, &r.From.NameAZ, &r.From.Slug, &r.From.RequiresPermit, &r.To.ID, &r.To.NameAZ, &r.To.Slug, &r.To.RequiresPermit,
-		&r.DepartureAt, &r.SeatsTotal, &r.SeatsAvailable, &r.PriceCents, &r.Notes, &r.Status, &r.CreatedAt)
+		&r.DepartureAt, &r.SeatsTotal, &r.SeatsAvailable, &r.PriceCents, &r.Notes, &r.Status, &r.CreatedAt,
+		&r.VehicleType, &r.VehicleMake, &r.VehicleModel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = apperrors.ErrNotFound
 	}
