@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -81,13 +82,14 @@ func run(cfg config.Config, logger *slog.Logger) error {
 	backfillCtx, backfillCancel := context.WithTimeout(ctx, 30*time.Second)
 	if err := applications.BackfillPINFingerprints(backfillCtx); err != nil {
 		backfillCancel()
-		return errors.New("could not initialize driver identity checks")
+		return fmt.Errorf("could not initialize driver identity checks (apply database migrations and confirm PII_ENCRYPTION_KEY matches existing applications): %w", err)
 	}
 	backfillCancel()
 	publicCache := cache.NewRedis(redisClient)
 	limiter := ratelimit.NewRedis(ratelimit.NewRedisCounter(redisClient), logger)
 	districts := service.NewDistricts(repository.NewDistricts(pool), publicCache, logger)
 	rides := service.NewRides(repository.NewRides(pool), publicCache, logger)
+	adminService := service.NewAdmin(repository.NewAdmin(pool), rides)
 	authService, err := service.NewAuth(repository.NewAuth(pool), tokens, cfg.RefreshTokenTTL, logger)
 	if err != nil {
 		return errors.New("could not initialize authentication")
@@ -106,7 +108,7 @@ func run(cfg config.Config, logger *slog.Logger) error {
 	logger.Info("starting RoadMates", "app_version", info.AppVersion, "commit", info.Commit, "build_time", info.BuildTime, "go_version", info.GoVersion)
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           router.New(cfg, logger, operational.Handlers{Postgres: pool.Ping, Redis: func(ctx context.Context) error { return redisClient.Ping(ctx).Err() }, Version: info}, authService, tokens, applications, districts, rides, limiter),
+		Handler:           router.New(cfg, logger, operational.Handlers{Postgres: pool.Ping, Redis: func(ctx context.Context) error { return redisClient.Ping(ctx).Err() }, Version: info}, authService, tokens, applications, districts, rides, limiter, adminService),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second,
 		ErrorLog: slog.NewLogLogger(logger.Handler(), slog.LevelError),
 	}

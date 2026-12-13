@@ -301,8 +301,8 @@ addresses and `ALLOWED_ORIGIN=http://localhost:5173`. For example:
 
 ```powershell
 cd backend
-$env:DATABASE_URL = 'postgres://roadmates:YOUR_URL_ENCODED_PASSWORD@localhost:5432/roadmates?sslmode=disable'
-$env:REDIS_URL = 'redis://:YOUR_URL_ENCODED_REDIS_PASSWORD@localhost:6379/0'
+$env:DATABASE_URL = 'postgres://roadmates:YOUR_URL_ENCODED_PASSWORD@127.0.0.1:5432/roadmates?sslmode=disable'
+$env:REDIS_URL = 'redis://:YOUR_URL_ENCODED_REDIS_PASSWORD@127.0.0.1:6379/0'
 $env:JWT_SECRET = 'YOUR_GENERATED_JWT_SECRET'
 $env:PII_ENCRYPTION_KEY = 'YOUR_EXISTING_BASE64_KEY'
 $env:ALLOWED_ORIGIN = 'http://localhost:5173'

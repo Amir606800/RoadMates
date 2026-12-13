@@ -48,7 +48,7 @@ export default function AdminApplicationPage() {
   }
 
   return <>
-    <Link className="back-link" to="/admin"><Icon name="arrowLeft" size={17} />Driver applications</Link>
+    <Link className="back-link" to="/admin/applications"><Icon name="arrowLeft" size={17} />Driver applications</Link>
     <section className="page-intro"><span className="eyebrow">DRIVER VERIFICATION</span><h1>Review the details.</h1><p>Check the applicant’s identity and vehicle before making a decision.</p></section>
     {loading ? <div className="card" role="status">Loading application…</div> : application ? <div className="stack">
       <section className="card stack"><div className="row between"><h2>{application.first_name} {application.last_name}</h2><span className={`badge ${application.status}`}>{application.status}</span></div>

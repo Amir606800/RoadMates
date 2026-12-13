@@ -99,6 +99,8 @@ func (s *Rides) invalidate(ctx context.Context) {
 	defer cancel()
 	s.syncNamespace(work)
 }
+
+func (s *Rides) InvalidatePublicSearch(ctx context.Context) { s.invalidate(ctx) }
 func (s *Rides) syncNamespace(ctx context.Context) bool {
 	if s.invalidations.Load() == s.synced.Load() {
 		return true

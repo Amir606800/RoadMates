@@ -12,6 +12,11 @@ import AuthPage from './pages/AuthPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import AdminApplicationPage from './pages/AdminApplicationPage.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
+import AdminLoginPage from './pages/AdminLoginPage.jsx'
+import AdminLayout from './components/AdminLayout.jsx'
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx'
+import AdminUsersPage from './pages/AdminUsersPage.jsx'
+import AdminRidesPage from './pages/AdminRidesPage.jsx'
 import { AppProvider } from './context/AppContext.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
@@ -28,6 +33,15 @@ export default function App() {
   return <BrowserRouter><Routes>
     <Route path="/login" element={<AuthPage key="login" />} />
     <Route path="/register" element={<AuthPage key="register" register />} />
+    <Route path="/admin/login" element={<AdminLoginPage />} />
+    <Route path="/admin" element={<RequireAuth roles={['admin']} loginPath="/admin/login" deniedPath="/admin/login"><AdminLayout /></RequireAuth>}>
+      <Route index element={<AdminDashboardPage />} />
+      <Route path="applications" element={<AdminPage />} />
+      <Route path="applications/:applicationId" element={<AdminApplicationPage />} />
+      <Route path="driver-applications/:applicationId" element={<AdminApplicationPage />} />
+      <Route path="users" element={<AdminUsersPage />} />
+      <Route path="rides" element={<AdminRidesPage />} />
+    </Route>
     <Route element={<RequireAuth roles={['client']}><AuthenticatedLayout /></RequireAuth>}>
     <Route index element={<Navigate to="/drives" replace />} />
     <Route path="drives" element={<DrivesPage />} />
@@ -37,8 +51,6 @@ export default function App() {
     <Route path="driver/drives" element={<DriverGuard><DriverDrivesPage /></DriverGuard>} />
     <Route path="reviews" element={<ReviewsPage />} />
     <Route path="map" element={<MapPage />} />
-    <Route path="admin" element={<RequireAuth roles={['admin']}><AdminPage /></RequireAuth>} />
-    <Route path="admin/driver-applications/:applicationId" element={<RequireAuth roles={['admin']}><AdminApplicationPage /></RequireAuth>} />
     <Route path="*" element={<NotFound />} />
   </Route></Routes></BrowserRouter>
 }

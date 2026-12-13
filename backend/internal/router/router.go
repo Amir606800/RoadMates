@@ -13,13 +13,13 @@ import (
 	"roadmates/backend/internal/service"
 )
 
-func New(cfg config.Config, logger *slog.Logger, ops operational.Handlers, authService *service.Auth, tokens *auth.Tokens, applications *service.DriverApplications, districts *service.Districts, rides *service.Rides, limiter service.RateLimiter) http.Handler {
+func New(cfg config.Config, logger *slog.Logger, ops operational.Handlers, authService *service.Auth, tokens *auth.Tokens, applications *service.DriverApplications, districts *service.Districts, rides *service.Rides, limiter service.RateLimiter, adminServices ...*service.Admin) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", getOnly(ops.Health))
 	mux.Handle("/readyz", getOnly(ops.Ready))
 	mux.Handle("/api/version", getOnly(ops.AppVersion))
 	mux.Handle("/api/v1", http.RedirectHandler("/api/v1/", http.StatusPermanentRedirect))
-	mux.Handle("/api/v1/", deprecated(cfg, http.StripPrefix("/api/v1", v1.NewRouterV1(authService, tokens, cfg, applications, districts, rides, limiter))))
+	mux.Handle("/api/v1/", deprecated(cfg, http.StripPrefix("/api/v1", v1.NewRouterV1(authService, tokens, cfg, applications, districts, rides, limiter, adminServices...))))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		segment := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/"), "/")[0]
 		if strings.HasPrefix(r.URL.Path, "/api/") && strings.HasPrefix(segment, "v") {

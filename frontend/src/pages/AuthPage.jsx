@@ -60,5 +60,6 @@ export default function AuthPage({ register = false }) {
       <button className="button full-width" disabled={submitting}>{submitting ? 'Please wait…' : register ? 'Create account' : 'Sign in'}<Icon name="arrow" size={18} /></button>
     </form>
     <p className="auth-switch">{register ? 'Already a road mate?' : 'New to RoadMates?'} <Link to={register ? '/login' : '/register'} state={location.state}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+    {!register&&<p className="auth-switch admin-login-link"><Link to="/admin/login">Administrator sign in</Link></p>}
   </main>
 }

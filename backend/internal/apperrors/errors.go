@@ -31,6 +31,7 @@ var (
 	ErrPINAlreadyUsed        = errors.New("this personal identification number is already linked to another account")
 	ErrApplicationReviewed   = errors.New("this application has already been reviewed")
 	ErrApplicantInactive     = errors.New("this applicant account is inactive")
+	ErrLastAdmin             = errors.New("the last active administrator cannot be deactivated")
 )
 
 type Response struct {
@@ -56,6 +57,8 @@ func Write(w http.ResponseWriter, r *http.Request, err error) {
 		status, code, message = 409, "APPLICATION_ALREADY_REVIEWED", ErrApplicationReviewed.Error()
 	case errors.Is(err, ErrApplicantInactive):
 		status, code, message = 409, "APPLICANT_INACTIVE", ErrApplicantInactive.Error()
+	case errors.Is(err, ErrLastAdmin):
+		status, code, message = 409, "LAST_ACTIVE_ADMIN", ErrLastAdmin.Error()
 	case errors.Is(err, ErrUnauthorized):
 		status, code, message = 401, "UNAUTHORIZED", ErrUnauthorized.Error()
 	case errors.Is(err, ErrInvalidCredentials):

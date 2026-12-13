@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/google/uuid"
 
@@ -52,7 +53,7 @@ func (s *DriverApplications) BackfillPINFingerprints(ctx context.Context) error 
 	for _, item := range items {
 		pin, err := s.cipher.DecryptPIN(item.Encrypted, item.UserID, item.ID)
 		if err != nil {
-			return err
+			return fmt.Errorf("could not decrypt a stored driver identity; PII_ENCRYPTION_KEY may differ from the key used when the application was submitted: %w", err)
 		}
 		if err := s.store.BackfillPINFingerprint(ctx, item.ID, item.UserID, s.cipher.PINFingerprint(pin)); err != nil {
 			return err

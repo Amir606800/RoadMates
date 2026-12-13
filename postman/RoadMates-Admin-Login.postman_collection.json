@@ -1,0 +1,95 @@
+{
+  "info": {
+    "_postman_id": "5dd93a1e-43a6-4f18-a363-b6d0106592c1",
+    "name": "RoadMates Admin Login",
+    "description": "Check the RoadMates login endpoint and confirm whether the account has the admin role. Set email/password in the selected environment. The web app uses the same login endpoint; admin access depends on user.roles containing admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-App-Version", "value": "{{app_version}}" },
+          { "key": "X-Client", "value": "web" },
+          { "key": "X-Requested-With", "value": "roadmates" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{api_base_url}}/auth/login",
+        "description": "Signs in and reports whether the account has administrator access. A 200 response without the admin role means the password worked, but this account cannot access /admin."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let body = {};",
+              "try { body = pm.response.json(); } catch (e) {}",
+              "pm.test('Login endpoint responds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 400, 401, 426, 429, 500]); });",
+              "if (pm.response.code === 200) {",
+              "  const session = body;",
+              "  if (session.access_token) pm.environment.set('access_token', session.access_token);",
+              "  const roles = session.user && Array.isArray(session.user.roles) ? session.user.roles : [];",
+              "  pm.environment.set('has_admin_role', String(roles.includes('admin')));",
+              "  pm.test('Login returned a session and user', function () { pm.expect(session.access_token).to.be.a('string').and.not.empty; pm.expect(session.user).to.be.an('object'); });",
+              "  pm.test(roles.includes('admin') ? 'Account has admin role' : 'Account is not an admin', function () { pm.expect(roles).to.include('admin', 'Login succeeded, but user.roles does not include admin. This account cannot sign in at /admin.'); });",
+              "} else {",
+              "  console.log('Login failed. HTTP ' + pm.response.code + '; response:', body);",
+              "  pm.test('Login succeeds (inspect response for the reason if this fails)', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Inspect current account and roles",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-App-Version", "value": "{{app_version}}" },
+          { "key": "X-Client", "value": "web" },
+          { "key": "X-Requested-With", "value": "roadmates" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "url": "{{api_base_url}}/auth/me",
+        "description": "Run after a successful login to verify the user profile and roles represented by the access token."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let body = {};",
+              "try { body = pm.response.json(); } catch (e) {}",
+              "pm.test('Current account endpoint responds', function () { pm.expect(pm.response.code).to.be.oneOf([200, 401, 426, 429, 500]); });",
+              "if (pm.response.code === 200) {",
+              "  const roles = Array.isArray(body.roles) ? body.roles : [];",
+              "  pm.environment.set('has_admin_role', String(roles.includes('admin')));",
+              "  pm.test('Current account has admin role', function () { pm.expect(roles).to.include('admin', 'The token belongs to an account without admin access.'); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "api_base_url", "value": "http://localhost:8081/api/v1", "type": "string" },
+    { "key": "app_version", "value": "0.1.0", "type": "string" },
+    { "key": "email", "value": "", "type": "string" },
+    { "key": "password", "value": "", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "has_admin_role", "value": "", "type": "string" }
+  ]
+}
